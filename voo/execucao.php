@@ -1,18 +1,30 @@
 <?php
 
-require_once("dao/ClienteDAO.php");
+/*
+require_once("util/Conexao.php");
 
-$clienteDAO = new ClienteDAO();
+$conexao = Conexao::getConexao();
+print_r($conexao);
+exit;
+*/
+
+
+require_once("dao/PessoaDAO.php");
+
+
+$pessoaDAO = new PessoaDAO();
 
 
 do {
 
 echo("\n***Voo Maneiro-Airlines***\n");
-echo("(1)Cadastar Pessoa\n");
+echo("(1)Inserir Pessoa\n");
 echo("(2)Excluir Pessoa\n");
-echo("(3)Listar Pessoas de um Voo\n");
-echo("(4)Totalizar Salario dos Funcionarios de uma compania\n");
-echo("(5)Listar Aviões Permitidos de um piloto\n");
+echo("(3)Listar Pessoas\n");
+echo("(4)Buscar Pessoa\n");
+echo("(5)Listar Pessoas de um Voo\n");
+echo("(6)Totalizar Salario dos Funcionarios de uma compania\n");
+echo("(7)Listar Aviões Permitidos de um piloto\n");
 echo("(0)Sair\n\n");
 $opcao = readline("Informe uma Opção: ");
 
@@ -20,9 +32,9 @@ switch($opcao){
 
     case 1:
 
-        echo("\n(1)Cadastar Piloto\n");
-        echo("(2)Cadastar Passageiro\n");
-        echo("(3)Cadastar Comissario\n");
+        echo("\n(1)Inserir Piloto\n");
+        echo("(2)Inserir Passageiro\n");
+        echo("(3)Inserir Comissario\n");
         echo("(0)Sair\n\n");
         $opcao = readline("Informe uma Opção: ");
 
@@ -31,6 +43,7 @@ switch($opcao){
             case 1:
 
                 $piloto = new Piloto();
+                $piloto->setTipo("Piloto");
                 $piloto->setIdade(readline("Informe a Idade: "));
                 $piloto->setCpf(readline("Informe o CPF: "));
                 $piloto->setNome(readline("Informe o Nome: "));
@@ -41,13 +54,14 @@ switch($opcao){
                 $piloto->setSalario(readline("Informe o seu salario: "));
                 $piloto->setTipoDeLicenca(readline("Informe o tipo da Licença(Piloto Privado(PP) ou Piloto de Linha Aérea(PLA): "));
                 
-                $clienteDAO->inserir($piloto);
+                $pessoaDAO->inserir($piloto);
 
                 break;
             
             case 2:
 
                 $passageiro = new Passageiro();
+                $passageiro->setTipo("Passageiro");
                 $passageiro->setIdade(readline("Informe a Idade: "));
                 $passageiro->setCpf(readline("Informe o CPF: "));
                 $passageiro->setNome(readline("Informe o Nome: "));
@@ -58,7 +72,7 @@ switch($opcao){
                 $passageiro->setClasse(readline("Informe qual é a sua classe: "));
                 $passageiro->setCliente(readline("Informe o tipo de cliente(vip, normal, diamante , etc): "));
 
-                $clienteDAO->inserir($passageiro);
+                $pessoaDAO->inserir($passageiro);
                 
 
                 break;
@@ -66,6 +80,7 @@ switch($opcao){
             case 3:
 
                 $comissario = new Comissario();
+                $comissario->setTipo("Comissario");
                 $comissario->setIdade(readline("Informe a Idade: "));
                 $comissario->setCpf(readline("Informe o CPF: "));
                 $comissario->setNome(readline("Informe o Nome: "));
@@ -78,7 +93,7 @@ switch($opcao){
                 $comissario->setAvaliacao(readline("Informe a avaliação do Comissario: "));
                 $comissario->setTipoVoo(readline("Informe se o voo é nacional ou internacional:"));
 
-                $clienteDAO->inserir($comissario);
+                $pessoaDAO->inserir($comissario);
 
                 break;
             
@@ -88,49 +103,93 @@ switch($opcao){
         }
 
         break;
+        
 
         case 2:
 
-            $indice = readline("Informe o índice da pessoa a ser excluida: ");
-            array_splice($pessoas, $indice, 1);
+            $id = readline("Informe o ID da pessoa a excluir: ");
+            $pessoa = $pessoaDAO->buscar($id);
+
+            if($pessoa != null){
+
+                $pessoaDAO->excluir($id);
+                echo "\nPessoa Excluida Com Sucesso.\n";
+
+            }  
+
+            echo "\nID não encontrado. \n";
 
             break;
         
         case 3:
 
-            $numVoo = readline("Informe o número do voo: ");
-
+            $pessoas = $pessoaDAO->listar();
             foreach($pessoas as $p){
 
-                if ($p->getNumVoo() == $numVoo){
-
-                    echo $p;
-
-                }
+                echo $p . "\n";
 
             }
 
             break;
-
+        
         case 4:
 
-            $compania = readline("Informe o nome da compania: ");
-            $totalSalario = 0;
+            $id = readline("Informe o id da Pessoa que você quer buscar: ");
+            $pessoa = $pessoaDAO->buscar($id);
 
-            foreach($pessoas as $p){
+            if($pessoa != null){
 
-                if($p->getNomeCompania() == $compania){
-
-                    $totalSalario += $p->getSalario();
-
-                }
+                echo $pessoa . "\n";
 
             }
 
-            echo "\nA compania " . $compania . " gasta " . $totalSalario . " R$ com seus funcionarios todos os meses.\n";
+            echo "\nCliente Não Encontrado.\n";
+
+            break;
+        
+        case 5:
+
+            $numVoo = readline("Informe o número do Voo: ");
+
+            $pessoas = $pessoaDAO->listarPessoasVoo($numVoo);
+
+            foreach($pessoas as $p){
+
+                echo $p . "\n";
+
+            }
 
             break;
 
+        case 6:
+
+            $compania = readline("Informe a compania dos funcionários: ");
+
+            $totalSalario = $pessoaDAO->totalizarSalario($compania);
+
+            echo "\nA soma dos salários dos funcionário da compania " . $compania . " é " . $totalSalario . "R$.\n";
+
+            break;
+        
+        case 7:
+
+            $id = readline("Informe o id do Piloto: ");
+
+            $piloto = $pessoaDAO->buscar($id);
+
+            if($piloto instanceof Piloto){
+
+                echo $piloto->getAvioesPermitidos();
+
+            } else {
+
+                echo "\nNão existe esse Piloto. \n";
+
+            }
+
+            break;
+
+            /*
         case 5:
 
             $cpfPiloto = readline("Informe o cpf do piloto: ");
@@ -146,6 +205,7 @@ switch($opcao){
             }
 
             break;
+            */
 
 }
 

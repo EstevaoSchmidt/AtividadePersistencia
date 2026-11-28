@@ -2,6 +2,7 @@
 
 class Pessoa {
 
+    protected string $tipo;
     protected int $idade;
     protected string $cpf;
     protected string $nome;
@@ -9,7 +10,25 @@ class Pessoa {
     protected int $horarioDeEmbarque;
 
     
+    
 
+    /**
+     * Get the value of tipo
+     */
+    public function getTipo(): string
+    {
+        return $this->tipo;
+    }
+
+    /**
+     * Set the value of tipo
+     */
+    public function setTipo(string $tipo): self
+    {
+        $this->tipo = $tipo;
+
+        return $this;
+    }
 
     /**
      * Get the value of idade
@@ -100,5 +119,4 @@ class Pessoa {
 
         return $this;
     }
-    
 }

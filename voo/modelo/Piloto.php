@@ -8,7 +8,7 @@ class Piloto extends Funcionario {
 
     public function __toString()
     {
-        $dados = sprintf("\nPiloto %s do voo %d, que pode voar %s, tem a licença %s.", $this->nome, $this->numVoo, $this->getAvioesPermitidos(), $this->tipoDeLicenca);
+        $dados = sprintf("\nPiloto %s do voo %d e tem a licença %s.", $this->nome, $this->numVoo, $this->tipoDeLicenca);
         return $dados;
         
     }
@@ -21,14 +21,14 @@ class Piloto extends Funcionario {
 
         if ($this->tipoDeLicenca == "PP") {
 
-            $dados = "Embraer e Cessna";
+            $dados = "\nEle pode voar Embraer e Cessna.\n";
 
             return $dados;
 
 
         } 
 
-        $dados = "Airbus e Boeing";
+        $dados = "\nEle pode voar Airbus e Boeing.\n";
 
         return $dados;
         

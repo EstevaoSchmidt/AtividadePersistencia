@@ -20,9 +20,9 @@ class Conexao {
                 );
 
             self::$conexao = new PDO(
-                "mysql:host=localhost:3306;dbname=dudu",
+                "mysql:host=localhost:3306;dbname=voo",
                 "root",
-                "bancodedados",
+                "",
                 $opcoes
             );
 
